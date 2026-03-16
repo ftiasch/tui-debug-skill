@@ -1,0 +1,26 @@
+{
+  "skill_name": "tui-debug",
+  "evals": [
+    {
+      "id": 1,
+      "name": "launch-and-kill-stopwatch",
+      "prompt": "Launch the stopwatch.py TUI app in a tmux session named 'test-stopwatch', wait 2 seconds, capture the screen output to verify it's running, then kill the session cleanly.",
+      "expected_output": "TUI app should start, screen should show stopwatch interface, session should be killed without errors",
+      "files": ["stopwatch.py"]
+    },
+    {
+      "id": 2,
+      "name": "interact-with-tui",
+      "prompt": "Launch stopwatch.py in tmux session 'test-interact', send 'a' key to add a stopwatch, wait 1 second, capture screen to verify new stopwatch appeared, then kill session.",
+      "expected_output": "Screen should show 4 stopwatches (3 initial + 1 added)",
+      "files": ["stopwatch.py"]
+    },
+    {
+      "id": 3,
+      "name": "multiple-sessions",
+      "prompt": "Launch two separate tmux sessions 'test-1' and 'test-2' both running stopwatch.py, verify both exist with tmux list-sessions, then kill both sessions.",
+      "expected_output": "Both sessions should be created and listed, then both should be killed cleanly",
+      "files": ["stopwatch.py"]
+    }
+  ]
+}
