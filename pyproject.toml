@@ -1,0 +1,7 @@
+[project]
+name = "tui-debug"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "textual>=8.1.1",
+]
