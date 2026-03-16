@@ -101,6 +101,38 @@ def kill(session_name: str):
     print(f"Killed session: {session_name}")
 
 
+def mouse_click(session_name: str, x: int, y: int, button: int = 0, wait: float = 0.5):
+    """Send mouse click event to the session.
+
+    Args:
+        session_name: tmux session name
+        x: Column (1-based)
+        y: Row (1-based)
+        button: 0=left, 1=middle, 2=right
+        wait: Seconds to wait after click
+    """
+    if not session_exists(session_name):
+        print(f"Session {session_name} does not exist", file=sys.stderr)
+        return
+
+    # Enable mouse mode first (in case it wasn't enabled)
+    run_cmd(f"tmux set-option -t {session_name} mouse on")
+
+    # Send mouse press using printf to generate escape sequences
+    # Format: \e[<B;X;YM (B=button, X=column, Y=row)
+    press_cmd = f"tmux send-keys -t {session_name} $(printf '\\e[<{button};{x};{y}M')"
+    run_cmd(press_cmd)
+
+    # Small delay between press and release
+    time.sleep(0.1)
+
+    # Send mouse release: \e[<3;X;Ym (3=release)
+    release_cmd = f"tmux send-keys -t {session_name} $(printf '\\e[<3;{x};{y}m')"
+    run_cmd(release_cmd)
+
+    time.sleep(wait)
+
+
 def list_sessions(filter_prefix: str | None = "tui-"):
     """List tmux sessions, optionally filtering by prefix."""
     output = run_cmd(
@@ -155,6 +187,27 @@ def main():
     kill_parser = subparsers.add_parser("kill", help="Kill session")
     kill_parser.add_argument("--name", "-n", required=True, help="Session name")
 
+    # Click command (mouse)
+    click_parser = subparsers.add_parser("click", help="Send mouse click")
+    click_parser.add_argument("--name", "-n", required=True, help="Session name")
+    click_parser.add_argument(
+        "--x", "-x", type=int, required=True, help="Column (1-based)"
+    )
+    click_parser.add_argument(
+        "--y", "-y", type=int, required=True, help="Row (1-based)"
+    )
+    click_parser.add_argument(
+        "--button",
+        "-b",
+        type=int,
+        default=0,
+        choices=[0, 1, 2],
+        help="Button: 0=left, 1=middle, 2=right",
+    )
+    click_parser.add_argument(
+        "--wait", "-w", type=float, default=0.5, help="Wait after click"
+    )
+
     # List command
     list_parser = subparsers.add_parser("list", help="List sessions")
     list_parser.add_argument(
@@ -184,6 +237,8 @@ def main():
     elif args.command == "send":
         keys = " ".join(args.keys)
         send_keys(args.name, keys, args.wait)
+    elif args.command == "click":
+        mouse_click(args.name, args.x, args.y, args.button, args.wait)
     elif args.command == "kill":
         kill(args.name)
     elif args.command == "list":

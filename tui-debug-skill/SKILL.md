@@ -156,7 +156,47 @@ tmux send-keys -t <session-name> C-c  # Ctrl+C
 tmux send-keys -t <session-name> 'a' 'r' 'd' 'q'
 ```
 
-### 5. Debug Helpers
+### 5. Mouse Click (Experimental)
+
+For TUI apps that support mouse interaction (Textual apps do by default):
+
+```bash
+# Click at coordinates (column 8, row 5) - left button
+python tui_debug.py click -n <session-name> -x 8 -y 5
+
+# Right click
+python tui_debug.py click -n <session-name> -x 10 -y 3 --button 2
+
+# Middle click
+python tui_debug.py click -n <session-name> -x 15 -y 7 -b 1
+```
+
+**Example - Clicking a button in stopwatch:**
+
+```bash
+# The "Start" button is roughly at column 8, row 5
+python tui_debug.py click -n tui-20250316-121530-8742 -x 8 -y 5
+
+# Verify the button changed from "Start" to "Stop"
+python tui_debug.py capture -n tui-20250316-121530-8742
+```
+
+**Note:** Mouse coordinates are 1-based (first row/column is 1, not 0). You may need to experiment to find the exact coordinates for your target.
+
+Manual (advanced):
+
+```bash
+# Enable mouse mode
+tmux set-option -t <session-name> mouse on
+
+# Send mouse press (0=left, X=column, Y=row)
+tmux send-keys -t <session-name> $'\e[<0;8;5M'
+
+# Send mouse release
+tmux send-keys -t <session-name> $'\e[<3;8;5m'
+```
+
+### 6. Debug Helpers
 
 For Textual apps specifically, you can enable debug mode:
 
